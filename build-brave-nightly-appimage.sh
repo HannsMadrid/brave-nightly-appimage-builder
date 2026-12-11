@@ -75,7 +75,6 @@ curl -fL --progress-bar "$ZIP_URL" -o brave.zip
 unzip -q brave.zip -d "$APPDIR/usr/bin/"
 rm brave.zip
 
-# Handle zips that extract into a nested subfolder vs flat into usr/bin
 if [ ! -f "$APPDIR/usr/bin/brave-browser-nightly" ]; then
     SUBDIR=$(find "$APPDIR/usr/bin" -mindepth 1 -maxdepth 2 -name "brave-browser-nightly" -exec dirname {} \; | head -n 1)
     if [ -n "$SUBDIR" ] && [ "$SUBDIR" != "$APPDIR/usr/bin" ]; then
@@ -94,7 +93,6 @@ if [ -n "$LOGO_FILE" ]; then
     cp "$LOGO_FILE" "$APPDIR/brave-browser.png"
     cp "$LOGO_FILE" "$APPDIR/usr/share/icons/hicolor/256x256/apps/brave-browser.png"
 else
-    echo "Warning: No product_logo PNG found inside archive; creating placeholder icon."
     printf '\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR\x00\x00\x00\x01\x00\x00\x00\x01\x08\x06\x00\x00\x00\x1f\x15\xc4\x89\x00\x00\x00\nIDATx\x9cc\x00\x01\x00\x00\x05\x00\x01\r\n-\xb4\x00\x00\x00\x00IEND\xaeB`\x82' > "$APPDIR/brave-browser.png"
     cp "$APPDIR/brave-browser.png" "$APPDIR/usr/share/icons/hicolor/256x256/apps/brave-browser.png"
 fi
@@ -150,7 +148,6 @@ if [[ "${1:-}" == "--about-builder" ]]; then
     exit 0
 fi
 
-# First-Run AppArmor Helper for Ubuntu 24.04+ / Debian userns restrictions
 setup_apparmor_runtime() {
     if [ -f /proc/sys/kernel/apparmor_restrict_unprivileged_userns ]; then
         RESTRICTED=$(cat /proc/sys/kernel/apparmor_restrict_unprivileged_userns 2>/dev/null || echo 0)

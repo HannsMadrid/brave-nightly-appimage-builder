@@ -19,17 +19,17 @@ jobs:
         id: version
         run: |
           # Query /releases?per_page=100 for the newest complete Nightly release containing the Linux amd64 zip
-RELEASE_JSON=$(curl -fsSL "https://api.github.com/repos/brave/brave-browser/releases?per_page=100" | jq -c 'map(select(.draft == false and ([.assets[]? | (.name | startswith("brave-browser-nightly-")) and (.name | endswith("-linux-amd64.zip"))] | any))) | .[0]')
+          RELEASE_JSON=$(curl -fsSL "https://api.github.com/repos/brave/brave-browser/releases?per_page=100" | jq -c 'map(select(.draft == false and ([.assets[]? | (.name | startswith("brave-browser-nightly-")) and (.name | endswith("-linux-amd64.zip"))] | any))) | .[0]')
           LATEST_TAG=$(echo "$RELEASE_JSON" | jq -r '.tag_name')
-          echo "tag=$LATEST_TAG" >> $GITHUB_OUTPUT
+          echo "tag=$LATEST_TAG" >> "$GITHUB_OUTPUT"
 
       - name: Check if Release Already Exists
         id: check_release
         run: |
           if gh release view "${{ steps.version.outputs.tag }}" >/dev/null 2>&1; then
-            echo "exists=true" >> $GITHUB_OUTPUT
+            echo "exists=true" >> "$GITHUB_OUTPUT"
           else
-            echo "exists=false" >> $GITHUB_OUTPUT
+            echo "exists=false" >> "$GITHUB_OUTPUT"
           fi
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
