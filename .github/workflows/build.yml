@@ -1,0 +1,55 @@
+name: Build Brave Nightly AppImage (ByHannsMadrid)
+
+on:
+  schedule:
+    - cron: '0 8 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Check Latest Brave Nightly Version
+        id: version
+        run: |
+          LATEST_TAG=$(curl -fsSL "https://api.github.com/repos/brave/brave-browser/releases?per_page=100" | jq -r '[.[] | select(.prerelease == true and (.name | test("Nightly"; "i")) and ([.assets[]?.name | select(test("linux-amd64\\.zip$"))] | length > 0))][0] | .tag_name // empty')
+          echo "tag=$LATEST_TAG" >> $GITHUB_OUTPUT
+          echo "ver=${LATEST_TAG#v}" >> $GITHUB_OUTPUT
+
+      - name: Check if Release Already Exists
+        id: check_release
+        run: |
+          if gh release view "${{ steps.version.outputs.tag }}" >/dev/null 2>&1; then
+            echo "exists=true" >> $GITHUB_OUTPUT
+          else
+            echo "exists=false" >> $GITHUB_OUTPUT
+          fi
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build AppImage
+        if: steps.check_release.outputs.exists == 'false'
+        run: |
+          chmod +x build-brave-nightly-appimage.sh
+          ./build-brave-nightly-appimage.sh
+
+      - name: Publish to GitHub Releases
+        if: steps.check_release.outputs.exists == 'false'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.version.outputs.tag }}
+          name: "Brave Nightly (ByHannsMadrid) ${{ steps.version.outputs.tag }}"
+          body: |
+            Automated unofficial AppImage build of **Brave Nightly (ByHannsMadrid)** ${{ steps.version.outputs.tag }}.
+            - **Maintainer:** [Hanns Madrid](https://dev-hanns.madrid.im)
+            - **Contact:** `dev-hanns@madrid.im`
+            - **Repository:** https://github.com/HannsMadrid/brave-nightly-appimage-builder
+          files: |
+            brave-nightly-build/*.AppImage
+            brave-nightly-build/*.AppImage.zsync
