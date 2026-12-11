@@ -1,16 +1,5 @@
-# Build directories and temporary artifacts
-brave-nightly-build/
-*.AppDir/
+brave-build/
 *.AppImage
 *.AppImage.zsync
 *.config/
 appimagetool
-brave.zip
-
-# OS and Editor files
-.DS_Store
-Thumbs.db
-*~
-*.swp
-.vscode/
-.idea/
